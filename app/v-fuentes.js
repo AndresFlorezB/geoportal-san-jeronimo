@@ -31,6 +31,7 @@ export default async c => {
 <tr><th scope="row">Acueductos priorizados</th><td>Listado municipal y expedientes de Corantioquia</td><td>Un acueducto en cada una de las ocho veredas del proyecto</td></tr>
 <tr><th scope="row">Cronograma</th><td>Propuesta del proyecto, diciembre de 2026</td><td>Fechas tentativas</td></tr>
 <tr><th scope="row">Suelo, amenaza, usos, prioridades y vías</th><td>Geodatabase de Corantioquia</td><td>Escalas de 1:25.000 a 1:500.000</td></tr>
+<tr><th scope="row">Nombres de cerros, altos, sectores y sitios</th><td>Geodatabase de Corantioquia</td><td>86 nombres dentro y cerca del municipio. Se dejaron por fuera los nombres de personas y de fincas o haciendas identificadas como tales</td></tr>
 <tr><th scope="row">Bosque seco tropical</th><td>Ministerio de Ambiente</td><td>Capa nacional de 2019</td></tr>
 <tr><th scope="row">Municipio</th><td>Plan de Desarrollo Municipal 2024-2027</td><td>Historia, población, límites y economía</td></tr></tbody></table></div>
 <p class="nota" style="margin-top:18px">Coordenadas en MAGNA-SIRGAS Origen Nacional (EPSG:9377). Mapa dibujado con MapLibre. Consulta de las fuentes en línea: diciembre de 2026.</p></div></section>`;

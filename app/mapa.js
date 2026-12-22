@@ -9,7 +9,7 @@ export const activas = []; const opac = new Map();
 export const SJ = [[-75.7815, 6.3606], [-75.6428, 6.5089]];
 export const BASES = { relieve: 'Relieve', satelite: 'Satélite', claro: 'Claro' };
 export const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const limites = { veredas: true, municipios: true, rios: true };
+export const limites = { veredas: true, municipios: true, rios: true, toponimos: true };
 const RAMPA = ['interpolate', ['linear'], ['elevation'], 300, '#35604f', 700, '#4d7a5e', 1200, '#7c9c72', 1700, '#b0b98a', 2200, '#d3cda6', 2600, '#e6dfc6', 3000, '#f6f3ea'];
 const CLARA = ['interpolate', ['linear'], ['elevation'], 300, '#f3f5f2', 3000, '#ffffff'];
 
@@ -26,12 +26,13 @@ ml?.addProtocol('sj', async ({ url }) => {
 });
 const dem = { type: 'raster-dem', tiles: ['sj://relieve/{z}/{x}/{y}.webp'], encoding: 'terrarium', tileSize: 512, minzoom: 8, maxzoom: 12, bounds: [-75.9374, 6.228, -75.4982, 6.6645] };
 const vacio = { type: 'FeatureCollection', features: [] }, Z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a], F = ['Archivo'];
+const TOPO = ['match', ['get', 'o'], 0, '#7a4a12', 3, '#5a3f86', '#4a5450'];
 const halo = { 'text-color': '#0f2a24', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.7 };
 
 export function iniciar() {
   return listo ??= (async () => {
     if (!ml) return null;
-    const [mu, ve, mus, et, ri, rn] = await Promise.all(['municipio', 'veredas', 'municipios_lim', 'etiquetas', 'rios', 'rios_nombres'].map(capa));
+    const [mu, ve, mus, et, ri, rn, tp] = await Promise.all(['municipio', 'veredas', 'municipios_lim', 'etiquetas', 'rios', 'rios_nombres', 'toponimos'].map(capa));
     await document.fonts?.load('500 16px Archivo').catch(() => 0);
     const g = mu.features[0].geometry, an = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map(p => p[0]), gj = data => ({ type: 'geojson', data });
     try {
@@ -43,7 +44,7 @@ export function iniciar() {
           sources: {
             dem: { ...dem, attribution: 'Relieve Copernicus GLO-30' }, sombra: { ...dem },
             sat: { type: 'raster', tiles: ['sj://sat/{z}/{x}/{y}.webp'], tileSize: 512, minzoom: 9, maxzoom: 13, bounds: [-75.8935, 6.2717, -75.4981, 6.5772], attribution: 'Imagen Sentinel-2, 15 de febrero de 2024' },
-            muni: gj(mu), ver: gj(ve), mus: gj(mus), et: gj(et), rios: gj(ri), riosn: gj(rn), sel: gj(vacio), dib: gj(vacio),
+            muni: gj(mu), ver: gj(ve), mus: gj(mus), et: gj(et), rios: gj(ri), riosn: gj(rn), top: gj(tp), sel: gj(vacio), dib: gj(vacio),
             fuera: gj({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-80, 3], [-70, 3], [-70, 11], [-80, 11], [-80, 3]], ...an] } })
           },
           layers: [
@@ -61,6 +62,9 @@ export function iniciar() {
             { id: 'sel-f', type: 'fill', source: 'sel', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#f39a1a', 'fill-opacity': .2 } },
             { id: 'sel-l', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#e07b1a', 'line-width': 3.2 } },
             { id: 'sel-p', type: 'circle', source: 'sel', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 12, 'circle-color': 'transparent', 'circle-stroke-color': '#e07b1a', 'circle-stroke-width': 3 } },
+            /* Toponimia: los cerros y altos aparecen primero; las escuelas y los sitios, solo de cerca. */
+            { id: 't-p', type: 'circle', source: 'top', minzoom: 11.2, filter: ['<=', ['get', 'o'], ['step', ['zoom'], 0, 11.8, 2, 12.9, 4]], paint: { 'circle-radius': Z(11, 2, 15, 3.6), 'circle-color': TOPO, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
+            { id: 't-t', type: 'symbol', source: 'top', minzoom: 11.2, filter: ['<=', ['get', 'o'], ['step', ['zoom'], 0, 11.8, 2, 12.9, 4]], layout: { 'text-field': ['get', 'n'], 'text-font': F, 'text-size': Z(11.2, 11, 15, 13.5), 'text-max-width': 8, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': .55, 'text-justify': 'auto', 'text-padding': 3, 'symbol-sort-key': ['+', ['get', 'o'], ['get', 'f']] }, paint: { ...halo, 'text-color': TOPO } },
             { id: 'rios-t', type: 'symbol', source: 'riosn', minzoom: 10.8, filter: ['>=', ['get', 'a'], ['step', ['zoom'], 8, 11.8, 3, 12.6, 0]], layout: { 'symbol-placement': 'line', 'symbol-spacing': 380, 'text-field': ['get', 'n'], 'text-font': F, 'text-size': 13, 'text-letter-spacing': .02, 'text-max-angle': 60 }, paint: { ...halo, 'text-color': '#0f4f7a' } },
             { id: 'v-t', type: 'symbol', source: 'et', minzoom: 10.7, filter: ['==', ['get', 'k'], 'v'], layout: { 'text-field': ['get', 'n'], 'text-font': F, 'text-size': Z(10.7, 11.5, 14, 15.5), 'text-max-width': 7, 'text-padding': 2, 'symbol-sort-key': ['-', ['coalesce', ['get', 'a'], 0]] }, paint: { ...halo, 'text-color': '#24443a' } },
             { id: 'c-p', type: 'circle', source: 'et', filter: ['==', ['get', 'k'], 'c'], paint: { 'circle-radius': Z(9, 4, 14, 8), 'circle-color': '#0f2a24', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } },
@@ -90,7 +94,7 @@ export function encuadrar(b, { padding = 30, pitch = 0, bearing = 0, duration = 
   mapa.easeTo({ ...k, zoom: k.zoom + (pitch > 30 ? .15 : 0), pitch, bearing, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: calma ? 0 : duration });
 }
 export const verTodo = o => encuadrar(SJ, o);
-export function verLimites(k, v) { limites[k] = v; for (const l of { municipios: ['m-l', 'm-t'], veredas: ['v-l', 'v-t'], rios: ['rios-b', 'rios-t'] }[k]) mapa.setLayoutProperty(l, 'visibility', v ? 'visible' : 'none'); avisa(); }
+export function verLimites(k, v) { limites[k] = v; for (const l of { municipios: ['m-l', 'm-t'], veredas: ['v-l', 'v-t'], rios: ['rios-b', 'rios-t'], toponimos: ['t-p', 't-t'] }[k]) mapa.setLayoutProperty(l, 'visibility', v ? 'visible' : 'none'); avisa(); }
 export function ponerBase(b) {
   base = b; const s = b === 'satelite';
   mapa.setLayoutProperty('sat', 'visibility', s ? 'visible' : 'none'); mapa.setLayoutProperty('hipso', 'visibility', s ? 'none' : 'visible'); mapa.setPaintProperty('hipso', 'color-relief-color', b === 'claro' ? CLARA : RAMPA); mapa.setLayoutProperty('sombreado', 'visibility', s ? 'none' : 'visible');
@@ -114,7 +118,7 @@ export async function activar(id, on = true) {
   if (c.t === 'pun') L('-p', 'circle', { 'circle-color': col(c), 'circle-opacity': o, 'circle-stroke-opacity': o, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.6, 'circle-radius': c.tam ? ['interpolate', ['linear'], ['zoom'], 10, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', c.tam], 0]], 0, 3, 8, 15], 15, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', c.tam], 0]], 0, 6, 8, 30]] : Z(9.6, d.features.length > 100 ? 3 : 5, 15, 9) });
   /* Las capas con nombre propio de vereda rotulan una sola vez, en el punto de la vereda. */
   if (c.nv) { const et = (await capa('etiquetas')).features; if (!activas.includes(id) || mapa.getSource(s + '-e')) return; mapa.addSource(s + '-e', { type: 'geojson', data: { type: 'FeatureCollection', features: d.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: et.find(e => e.properties.k === 'v' && e.properties.n === f.properties.R0).geometry })) } }); }
-  if (c.r) mapa.addLayer({ id: s + '-t', type: 'symbol', source: c.nv ? s + '-e' : s, ...(c.rz ? { minzoom: c.rz } : {}), paint: { ...halo, 'text-halo-width': 2 }, layout: { 'text-field': ['to-string', ['get', c.r]], 'text-font': F, 'text-size': 13, 'text-max-width': c.nv ? 11 : 9, ...(c.t === 'pun' ? { 'text-anchor': 'top', 'text-offset': [0, .8] } : c.t === 'lin' ? { 'symbol-placement': 'line' } : {}) } });
+  if (c.r) mapa.addLayer({ id: s + '-t', type: 'symbol', source: c.nv ? s + '-e' : s, ...(c.rz ? { minzoom: c.rz } : {}), paint: { ...halo, 'text-halo-width': 2 }, layout: { 'text-field': ['to-string', ['get', c.r]], 'text-font': F, 'text-size': 13, 'text-max-width': c.nv ? 11 : 9, ...(c.nv ? { 'text-size': 12.5, 'text-padding': 0, 'text-variable-anchor': ['center', 'bottom', 'top', 'left', 'right'], 'text-radial-offset': .9, 'text-justify': 'auto' } : c.t === 'pun' ? { 'text-anchor': 'top', 'text-offset': [0, .8] } : c.t === 'lin' ? { 'symbol-placement': 'line' } : {}) } });
   nombres(); avisa();
 }
 /* Cuando una capa ya rotula sus veredas, el mapa base no las repite. */
@@ -135,7 +139,7 @@ export async function valorClima(lon, lat) {
 /* Deja el mapa exactamente como lo pide una página. */
 let tE = 0;
 export async function escena({ capas = [], clima: k = null, base: b = 'relieve', ver } = {}) {
-  if (!mapa) return; const t = ++tE; for (const id of pend.keys()) if (!capas.includes(id)) pend.set(id, false); marcar([]); dibujar([]); for (const q of ['veredas', 'municipios', 'rios']) if (!limites[q]) verLimites(q, true); if (base !== b) ponerBase(b);
+  if (!mapa) return; const t = ++tE; for (const id of pend.keys()) if (!capas.includes(id)) pend.set(id, false); marcar([]); dibujar([]); for (const q of ['veredas', 'municipios', 'rios', 'toponimos']) if (!limites[q]) verLimites(q, true); if (base !== b) ponerBase(b);
   for (const id of [...activas]) if (!capas.includes(id)) await activar(id, false); for (const id of capas) { if (t !== tE) return; await activar(id); } if (t !== tE) return; if (clima !== k) await ponerClima(k); if (ver) verTodo(ver);
 }
 export function identificar(p) {
