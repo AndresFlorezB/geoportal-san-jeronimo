@@ -1,0 +1,263 @@
+{
+ "estado": "Propuesta tentativa",
+ "actualizado": "2026-12-22",
+ "desde": "2027-01-04",
+ "hasta": "2027-03-23",
+ "jornadas": [
+  {
+   "id": "cedros",
+   "fecha": "2027-01-23"
+  },
+  {
+   "id": "chocho",
+   "fecha": "2027-01-24"
+  },
+  {
+   "id": "aguirre",
+   "fecha": "2027-01-30"
+  },
+  {
+   "id": "tafetanes",
+   "fecha": "2027-01-31"
+  },
+  {
+   "id": "pomar",
+   "fecha": "2027-02-06"
+  },
+  {
+   "id": "quebraditas",
+   "fecha": "2027-02-07"
+  },
+  {
+   "id": "loma",
+   "fecha": "2027-02-13"
+  },
+  {
+   "id": "poleal",
+   "fecha": "2027-02-14"
+  }
+ ],
+ "reserva": [
+  [
+   "2027-02-20",
+   "2027-02-21"
+  ],
+  [
+   "2027-02-27",
+   "2027-02-28"
+  ]
+ ],
+ "mesas": [
+  "2027-01-28",
+  "2027-02-04",
+  "2027-02-11",
+  "2027-02-18"
+ ],
+ "mesas_hora": "4:00 p. m.",
+ "cierre": "2027-03-13",
+ "razones": [
+  {
+   "ids": [
+    "cedros",
+    "chocho"
+   ],
+   "t": "La quebrada La Churimba les aporta agua a los dos."
+  },
+  {
+   "ids": [
+    "aguirre",
+    "tafetanes"
+   ],
+   "t": "Son vecinas: una parte de Llano de Aguirre también drena a la quebrada Tafetanes. Llano de Aguirre es el acueducto con más usuarios de los ocho."
+  },
+  {
+   "ids": [
+    "pomar",
+    "quebraditas"
+   ],
+   "t": "Las dos veredas drenan a la quebrada Guaracú."
+  },
+  {
+   "ids": [
+    "loma",
+    "poleal"
+   ],
+   "t": "Sus fuentes nacen por fuera del municipio, en Medellín y en San Pedro de los Milagros. Van de últimas para tener más tiempo de preparación."
+  }
+ ],
+ "dia": [
+  {
+   "de": "7:30",
+   "a": "7:45",
+   "n": "Llegada y bienvenida",
+   "k": "pausa"
+  },
+  {
+   "de": "7:45",
+   "a": "9:10",
+   "n": "Charla 1. El mapa del agua",
+   "d": "Entre todos se dibujan los nacimientos, las bocatomas y los problemas.",
+   "con": "Toda la comunidad, máximo 40",
+   "k": "salon"
+  },
+  {
+   "de": "9:10",
+   "a": "10:35",
+   "n": "Charla 2. Del cielo a la quebrada",
+   "d": "El ciclo del agua, El Niño y cómo ahorrar.",
+   "con": "Toda la comunidad, máximo 40",
+   "k": "salon"
+  },
+  {
+   "de": "10:35",
+   "a": "10:50",
+   "n": "Refrigerio",
+   "k": "pausa"
+  },
+  {
+   "de": "10:50",
+   "a": "11:55",
+   "n": "Charla 3. Agua legal, agua segura",
+   "d": "La concesión de aguas, paso a paso.",
+   "con": "La junta, en el salón",
+   "k": "junta"
+  },
+  {
+   "de": "11:55",
+   "a": "13:00",
+   "n": "Charla 4. Vigías del Agua",
+   "d": "Medir el caudal y la lluvia. Se entrega el kit.",
+   "con": "La junta, en el salón",
+   "k": "junta"
+  },
+  {
+   "de": "10:50",
+   "a": "13:05",
+   "n": "Charla 5. Sembradores de agua",
+   "d": "Siembra, cerco vivo y visita a la fuente.",
+   "con": "Máximo 12 personas, en el campo",
+   "k": "campo",
+   "par": true
+  },
+  {
+   "de": "13:05",
+   "a": "14:05",
+   "n": "Almuerzo",
+   "k": "pausa"
+  },
+  {
+   "de": "14:05",
+   "a": "16:15",
+   "n": "Charla 6. Del mapa al plan",
+   "d": "Coordenadas con el celular y lista de los puntos que hay que cuidar primero.",
+   "con": "La junta y los jóvenes líderes, máximo 20",
+   "k": "salon"
+  },
+  {
+   "de": "16:15",
+   "a": "16:45",
+   "n": "Evaluación, compromisos y firmas",
+   "k": "pausa"
+  }
+ ],
+ "grupos": {
+  "Preparar": "agua",
+  "Educar": "nar2",
+  "Sembrar y medir": "monte",
+  "Mapas y documentos": "mora",
+  "Comunicar y cerrar": "ocre"
+ },
+ "actividades": [
+  {
+   "g": "Preparar",
+   "n": "Acordar fecha y sede con las 8 juntas",
+   "t": [
+    [
+     "2027-01-04",
+     "2027-01-15"
+    ]
+   ]
+  },
+  {
+   "g": "Preparar",
+   "n": "Recorrer las 8 bocatomas con GPS",
+   "t": [
+    [
+     "2027-01-12",
+     "2027-01-22"
+    ]
+   ]
+  },
+  {
+   "g": "Educar",
+   "n": "Dictar las 6 charlas en los 8 acueductos",
+   "t": "jornadas"
+  },
+  {
+   "g": "Educar",
+   "n": "Reunir a juntas y dueños de predio en 4 mesas",
+   "t": "mesas"
+  },
+  {
+   "g": "Educar",
+   "n": "Reponer jornadas aplazadas",
+   "t": "reserva",
+   "reserva": true
+  },
+  {
+   "g": "Sembrar y medir",
+   "n": "Sembrar en Los Cedros, El Chocho y Llano de Aguirre",
+   "t": [
+    [
+     "2027-02-22",
+     "2027-02-26"
+    ]
+   ]
+  },
+  {
+   "g": "Sembrar y medir",
+   "n": "Sembrar en Tafetanes, El Pomar y Quebraditas",
+   "t": [
+    [
+     "2027-03-01",
+     "2027-03-05"
+    ]
+   ]
+  },
+  {
+   "g": "Sembrar y medir",
+   "n": "Sembrar en Loma Hermosa y Poleal",
+   "t": [
+    [
+     "2027-03-08",
+     "2027-03-12"
+    ]
+   ]
+  },
+  {
+   "g": "Sembrar y medir",
+   "n": "Medir el caudal con cada junta",
+   "t": [
+    [
+     "2027-02-22",
+     "2027-03-12"
+    ]
+   ]
+  },
+  {
+   "g": "Sembrar y medir",
+   "n": "Regar y reponer lo que no pegue",
+   "t": [
+    [
+     "2027-03-01",
+     "2027-03-19"
+    ]
+   ]
+  },
+  {
+   "g": "Comunicar y cerrar",
+   "n": "Reunir a las 8 juntas en el encuentro de cierre",
+   "t": "cierre"
+  }
+ ]
+}

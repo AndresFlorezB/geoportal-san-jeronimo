@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Geoportal hidroclimático de San Jerónimo, Antioquia</title>
+<meta name="description" content="Lluvia, quebradas, acueductos, concesiones de agua, coberturas y áreas protegidas de San Jerónimo, Antioquia, en un mapa 3D.">
+<meta name="theme-color" content="#0f2a24">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:url" content="https://andresflorezb.github.io/geoportal-san-jeronimo/">
+<meta property="og:title" content="El agua de San Jerónimo"><meta property="og:description" content="Dónde llueve, cuánta agua lleva cada quebrada y qué áreas la protegen, en un mapa 3D.">
+<meta property="og:image" content="https://andresflorezb.github.io/geoportal-san-jeronimo/fotos/portada-redes.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="fotos/icono.png" type="image/png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/maplibre-gl.css"><link rel="stylesheet" href="app/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#vista">Ir al contenido</a>
+<header class="cab"><div class="cab-in">
+  <a class="logo" href="#inicio" aria-label="San Jerónimo, geoportal hidroclimático. Inicio"><img class="marca" src="fotos/logo.webp" width="198" height="240" alt=""><span><b>San Jerónimo</b><span class="sub">Geoportal hidroclimático</span></span></a>
+  <nav id="menu" aria-label="Principal"><a href="#municipio">Municipio</a><a href="#clima">Clima</a><a href="#cuencas">Cuencas</a><a href="#priorizados">Acueductos</a><a href="#concesiones">Concesiones</a><a href="#coberturas">Coberturas</a><a href="#areas">DRMI</a><a href="#cronograma">Cronograma</a><a href="#datos">Datos</a></nav>
+  <a class="bt prim" href="#mapa" aria-label="Abrir el mapa"><span class="lar">Abrir el mapa</span><span class="cor">Mapa</span></a>
+  <button id="abre" aria-expanded="false" aria-controls="menu">Menú</button>
+</div></header>
+<main id="vista" tabindex="-1"><div class="env" style="padding-block:15vh"><h1>El agua de San Jerónimo</h1><p style="margin-top:16px">Cargando el geoportal.</p></div></main>
+<footer id="pie"></footer>
+<noscript><p style="padding:2rem">Este geoportal necesita JavaScript para mostrar el mapa y los datos.</p></noscript>
+<script src="lib/maplibre-gl.js"></script><script type="module" src="app/portal.js"></script>
+</body>
+</html>
