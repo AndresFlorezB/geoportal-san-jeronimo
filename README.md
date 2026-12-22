@@ -4,7 +4,7 @@ Geoportal hidroclimático del municipio de San Jerónimo, Antioquia. Proyecto Sa
 
 Sitio: https://andresflorezb.github.io/geoportal-san-jeronimo/
 
-Muestra en un mapa 3D dónde llueve, cuánta agua lleva cada quebrada, qué permisos hay para tomarla y qué áreas la protegen. Incluye los ocho acueductos veredales del proyecto y un cronograma tentativo de jornadas.
+Muestra en un mapa 3D dónde llueve, cuánta agua lleva cada quebrada, qué permisos hay para tomarla y qué áreas la protegen. Incluye los ocho acueductos veredales del proyecto, un cronograma tentativo de jornadas y un análisis satelital de la vegetación, la humedad, las marcas de quema y la aridez entre 1984 y 2026.
 
 ## Contenido
 
@@ -14,6 +14,7 @@ Muestra en un mapa 3D dónde llueve, cuánta agua lleva cada quebrada, qué perm
 | `datos` | Series y resultados en JSON |
 | `capas` | Capas del mapa en GeoJSON e imágenes |
 | `relieve`, `sat` | Elevación (Copernicus GLO-30) e imagen Sentinel-2, en teselas |
+| `satelite` | Análisis satelital: valores en `img` (WebP), marcas de quema por año en `quemas` y cifras en `datos.json`. Solo se descarga cuando se usa |
 | `lib`, `fonts` | MapLibre GL JS y la tipografía Archivo, con sus licencias |
 
 ## Ubicaciones aproximadas
@@ -30,8 +31,8 @@ Es un sitio estático, sin compilación. El flujo `.github/workflows/pages.yml` 
 
 ## Alcance
 
-La lluvia tiene un margen de error de unos 370 mm al año en cualquier punto. Los caudales de las quebradas son calculados; solo el del río Aurra está medido. El geoportal sirve para comparar y priorizar. No reemplaza aforos, visitas de campo, permisos ni diseños.
+La lluvia tiene un margen de error de unos 370 mm al año en cualquier punto. Los caudales de las quebradas son calculados; solo el del río Aurra está medido. El agua en el suelo es un estimado con error de 12,5 puntos y sin medición de campo. Las marcas de quema son un indicio por verificar en el terreno. El geoportal sirve para comparar y priorizar. No reemplaza aforos, visitas de campo, permisos ni diseños.
 
 ## Derechos
 
-Los datos de terceros conservan sus fuentes, condiciones y derechos: IDEAM, Corantioquia, Municipio de San Jerónimo, RUNAP, Ministerio de Ambiente, NOAA, CAMELS-COL, Copernicus, ESA WorldCover y Global Forest Change. El detalle está en la página Métodos y fuentes. Contiene datos modificados de Copernicus Sentinel de 2024.
+Los datos de terceros conservan sus fuentes, condiciones y derechos: IDEAM, Corantioquia, Municipio de San Jerónimo, RUNAP, Ministerio de Ambiente, NOAA, CAMELS-COL, Copernicus, ESA WorldCover, Global Forest Change, Landsat (USGS), NASA FIRMS y NASA POWER. El detalle está en la página Métodos y fuentes. Contiene datos modificados de Copernicus Sentinel de 2017 a 2026.

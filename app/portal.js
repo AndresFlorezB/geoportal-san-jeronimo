@@ -2,8 +2,8 @@ import { $, $$ } from './nucleo.js';
 import { pista } from './graficas.js';
 import inicio from './v-inicio.js'; import mapa, { llevar } from './v-mapa.js'; import fuentes from './v-fuentes.js';
 import { municipio, coberturas, areas } from './v-territorio.js'; import { clima, cuencas, concesiones, calidad } from './v-agua.js'; import { priorizados, cronograma } from './v-proyecto.js';
-const rutas = { inicio, mapa, municipio, clima, cuencas, priorizados, concesiones, coberturas, areas, cronograma, datos: calidad, fuentes };
-const NOMBRES = { inicio: 'Inicio', municipio: 'Municipio', clima: 'Clima', cuencas: 'Cuencas', priorizados: 'Acueductos priorizados', concesiones: 'Concesiones', coberturas: 'Coberturas', areas: 'DRMI', cronograma: 'Cronograma', datos: 'Calidad de los datos', fuentes: 'Métodos y fuentes', mapa: 'Mapa' };
+const rutas = { inicio, mapa, municipio, clima, cuencas, priorizados, concesiones, coberturas, areas, cronograma, datos: calidad, fuentes, satelite: c => import('./v-satelite.js').then(m => m.default(c)) };
+const NOMBRES = { inicio: 'Inicio', municipio: 'Municipio', clima: 'Clima', cuencas: 'Cuencas', priorizados: 'Acueductos priorizados', concesiones: 'Concesiones', coberturas: 'Coberturas', areas: 'DRMI', satelite: 'Desde satélite', cronograma: 'Cronograma', datos: 'Calidad de los datos', fuentes: 'Métodos y fuentes', mapa: 'Mapa' };
 const V = $('#vista'); let fin = null, turno = 0;
 async function ir(e) {
   const h = location.hash.slice(1) || 'inicio'; if (!rutas[h]) { document.getElementById(h)?.scrollIntoView(); return; }

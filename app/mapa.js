@@ -3,7 +3,7 @@ import { datos, capa, cota } from './nucleo.js';
 import { porId, CLIMA } from './catalogo.js';
 const ml = window.maplibregl;
 export const caja = document.createElement('div'); caja.className = 'lienzo-mapa';
-export let mapa = null, base = 'relieve'; let listo = null, clima = null;
+export let mapa = null, base = 'relieve'; let listo = null, clima = null, sat = null, S = null;
 const oy = new Set(); export const alCambiar = f => (oy.add(f), () => oy.delete(f)); const avisa = () => oy.forEach(f => f());
 export const activas = []; const opac = new Map();
 export const SJ = [[-75.7815, 6.3606], [-75.6428, 6.5089]];
@@ -21,7 +21,7 @@ async function superficie(k) {
   x.putImageData(im, 0, 0); return (await new Promise(r => c.toBlob(r))).arrayBuffer();
 }
 ml?.addProtocol('sj', async ({ url }) => {
-  const p = url.slice(5); if (p.startsWith('clima/')) return { data: await superficie(p.slice(6)) };
+  const p = url.slice(5); if (p.startsWith('clima/')) return { data: await superficie(p.slice(6)) }; if (p.startsWith('satelite/')) return { data: await S.dibuja(p.slice(9)) };
   const r = await fetch(p); if (!r.ok) throw Error('Falta ' + p); return { data: await r.arrayBuffer() };
 });
 const dem = { type: 'raster-dem', tiles: ['sj://relieve/{z}/{x}/{y}.webp'], encoding: 'terrarium', tileSize: 512, minzoom: 8, maxzoom: 12, bounds: [-75.9374, 6.228, -75.4982, 6.6645] };
@@ -126,7 +126,7 @@ const nombres = () => { const q = activas.flatMap(id => porId.get(id).nv || []);
 export function opacidad(id, v) { opac.set(id, v); const P = { fill: ['fill-opacity', v], line: ['line-opacity', porId.get(id).t === 'pol' ? Math.min(1, v * 2.2) : v], circle: ['circle-opacity', v], raster: ['raster-opacity', v] }; mapa.getStyle().layers.filter(l => l.source === 'c-' + id).forEach(l => { if (P[l.type]) mapa.setPaintProperty(l.id, ...P[l.type]); if (l.type === 'circle') mapa.setPaintProperty(l.id, 'circle-stroke-opacity', v); }); }
 export const climaActual = () => clima;
 export async function ponerClima(k) {
-  clima = k; if (!mapa) return; const s = mapa.getSource('clima');
+  clima = k; if (!mapa) return; if (k && sat) ponerSat(null); const s = mapa.getSource('clima');
   if (!k) { if (s) { mapa.removeLayer('clima'); mapa.removeSource('clima'); } return avisa(); }
   const [w, y, e, n] = (await datos('clima')).bounds; if (clima !== k) return;
   if (mapa.getSource('clima')) mapa.getSource('clima').updateImage({ url: 'sj://clima/' + k });
@@ -136,11 +136,41 @@ export async function valorClima(lon, lat) {
   const d = await datos('clima'), [w, s, e, n] = d.bounds, o = {}; if (lon < w || lon >= e || lat <= s || lat > n) return null;
   for (const [k, g] of Object.entries(d.mallas)) { const v = g.v[Math.floor((n - lat) / (n - s) * g.h) * g.w + Math.floor((lon - w) / (e - w) * g.w)]; o[k] = v === undefined || v < -9000 ? null : v / g.m; } return o;
 }
+/* Análisis satelital: una sola capa a la vez. Su código y sus imágenes se cargan solo al encenderla. */
+let tS = 0; const quitaSat = q => { for (const l of ['sat-r', 'sat-f', 'sat-l', 'sat-p']) if (mapa.getLayer(l) && (!q || (q === 'r') === (l === 'sat-r'))) mapa.removeLayer(l); for (const s of ['sat-r', 'sat-v']) if (mapa.getSource(s) && (!q || (q === 'r') === (s === 'sat-r'))) mapa.removeSource(s); };
+export const satActual = () => sat && { id: sat.id, k: sat.k, nor: sat.nor, o: sat.o };
+export const satEstado = () => sat?.e;
+export const satelital = async () => S ??= await import('./satelite.js');
+export async function ponerSat(e) {
+  const t = ++tS; if (!mapa) return; if (!e) { if (!sat) return; sat = null; quitaSat(); return avisa(); }
+  sat = { ...e, e: 'carga' };
+  try {
+    await satelital(); if (t !== tS) return; const n = S.completa(e), c = S.satPorId.get(n.id); sat = { ...n, e: 'carga' }; if (clima) await ponerClima(null); avisa(); const d = await S.prepara(n); if (t !== tS) return;
+    if (c.vec) {
+      quitaSat('r'); if (mapa.getSource('sat-v')) mapa.getSource('sat-v').setData(d); else {
+        mapa.addSource('sat-v', { type: 'geojson', data: d }); const Q = Object.values(S.QUEMA), col = ['case', ['==', ['get', 's'], 1], Q[1], Q[0]], pol = ['!', ['has', 'foco']];
+        mapa.addLayer({ id: 'sat-f', type: 'fill', source: 'sat-v', filter: pol, paint: { 'fill-color': col, 'fill-opacity': n.o } }, 'v-l'); mapa.addLayer({ id: 'sat-l', type: 'line', source: 'sat-v', filter: pol, paint: { 'line-color': col, 'line-width': Z(9, 1.2, 14, 2.2) } }, 'v-l');
+        mapa.addLayer({ id: 'sat-p', type: 'circle', source: 'sat-v', filter: ['has', 'foco'], paint: { 'circle-color': Q[2], 'circle-radius': Z(9.6, 5, 15, 10), 'circle-stroke-color': '#0f2a24', 'circle-stroke-width': 1.6 } }, 'rios-t');
+      }
+    } else {
+      quitaSat('v'); const q = { url: S.direccion(n), coordinates: S.MARCOS[S.marcoDe(n)] };
+      if (mapa.getSource('sat-r')) mapa.getSource('sat-r').updateImage(q); else { mapa.addSource('sat-r', { type: 'image', ...q }); mapa.addLayer({ id: 'sat-r', type: 'raster', source: 'sat-r', paint: { 'raster-opacity': n.o, 'raster-fade-duration': 0 } }, 'tope-raster'); }
+    }
+    opacidadSat(n.o); sat = { ...n, e: 'lista' }; avisa();
+  } catch (x) { console.error(x); if (t !== tS) return; quitaSat(); sat = { ...sat, e: 'falla' }; avisa(); }
+}
+export function opacidadSat(v) { if (sat) sat.o = v; if (mapa.getLayer('sat-r')) mapa.setPaintProperty('sat-r', 'raster-opacity', v); if (mapa.getLayer('sat-f')) mapa.setPaintProperty('sat-f', 'fill-opacity', v); }
+/* Lo que dice la capa satelital en un punto: {n: nombre, f: fecha, t: [textos], c: capa}. */
+export async function leerSat(p, { lng, lat }) {
+  if (!sat || !S || !S.satPorId.has(sat.id)) return null; const e = sat, c = S.satPorId.get(e.id), o = { n: S.nombre(e), f: S.fecha(e), c, t: [] };
+  if (c.vec) { const ls = ['sat-p', 'sat-f'].filter(l => mapa.getLayer(l)); o.t = ls.length ? [...new Set(mapa.queryRenderedFeatures([[p.x - 5, p.y - 5], [p.x + 5, p.y + 5]], { layers: ls }).map(f => S.lectura(f.properties)))].slice(0, 4) : []; } else if (!c.img) o.t = [S.texto(e, await S.valor(e, lng, lat))];
+  return o;
+}
 /* Deja el mapa exactamente como lo pide una página. */
 let tE = 0;
-export async function escena({ capas = [], clima: k = null, base: b = 'relieve', ver } = {}) {
+export async function escena({ capas = [], clima: k = null, base: b = 'relieve', ver, sat: st = null } = {}) {
   if (!mapa) return; const t = ++tE; for (const id of pend.keys()) if (!capas.includes(id)) pend.set(id, false); marcar([]); dibujar([]); for (const q of ['veredas', 'municipios', 'rios', 'toponimos']) if (!limites[q]) verLimites(q, true); if (base !== b) ponerBase(b);
-  for (const id of [...activas]) if (!capas.includes(id)) await activar(id, false); for (const id of capas) { if (t !== tE) return; await activar(id); } if (t !== tE) return; if (clima !== k) await ponerClima(k); if (ver) verTodo(ver);
+  for (const id of [...activas]) if (!capas.includes(id)) await activar(id, false); for (const id of capas) { if (t !== tE) return; await activar(id); } if (t !== tE) return; if (clima !== k) await ponerClima(k); if (ver) verTodo(ver); if (t === tE) await ponerSat(st);
 }
 export function identificar(p) {
   const r = 5, ls = mapa.getStyle().layers.filter(l => (l.source || '').startsWith('c-') && l.type !== 'symbol' && l.type !== 'raster').map(l => l.id), v = new Set(), o = [];
@@ -158,6 +188,7 @@ export const dibujar = fs => pon('dib', fs);
 /* Leyenda en HTML de lo que está encendido. */
 export function leyenda({ esc, nf }) {
   let h = ''; if (clima) { const v = CLIMA[clima]; h += `<b>${v.l} (${v.u})</b><div class="rampa" style="background:linear-gradient(90deg,${v.p.join()})"></div><p class="ex"><span>${nf(v.r[0])}</span><span>${nf(v.r[1])}</span></p>`; }
+  if (sat && S?.satPorId.has(sat.id)) h += S.leyenda(sat);
   for (const id of activas) { const c = porId.get(id), s = x => `<span class="${c.t === 'pun' ? 'pt' : c.t === 'lin' ? 'l' : 'cu'}" style="background:${x}"></span>`; h += typeof c.c === 'string' ? `<p>${s(c.c)}${esc(c.n)}</p>` : `<b>${esc(c.n)}</b>` + Object.entries(c.c).map(([n, x]) => `<p>${s(x)}${esc(c.eti?.[n] || n)}</p>`).join(''); }
   return h;
 }

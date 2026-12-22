@@ -127,7 +127,7 @@ table { border-collapse: collapse; width: 100%; font-size: .93rem; line-height: 
 #pie { background: #0f2a24; color: #dfe9e5; margin-top: 40px } #pie .env { padding-block: 44px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px 60px } #pie p { max-width: 44em; font-size: .95rem } #pie nav { display: flex; flex-wrap: wrap; gap: 8px 22px } #pie nav a { padding: 6px 0 }
 .error { padding-block: 90px } .error p { margin-top: 14px }
 
-@media (max-width: 1240px) {
+@media (max-width: 1320px) {
   #abre { display: block } .cab nav { display: none; position: absolute; top: var(--cab); left: 0; right: 0; background: var(--papel); border-bottom: 1px solid var(--linea); padding: 10px 24px 20px; flex-direction: column; gap: 0; max-height: calc(100dvh - var(--cab)); overflow: auto } .cab nav.abierto { display: flex } .cab nav a { min-height: 44px }
 }
 @media (max-width: 900px) {
@@ -165,3 +165,19 @@ table { border-collapse: collapse; width: 100%; font-size: .93rem; line-height: 
 .corta { white-space: nowrap } .corta .cu { display: inline-block; vertical-align: -2px; margin-right: 8px }
 @media (min-width: 701px) { .mleg summary { display: none } }
 @media (max-width: 700px) { .gt u { top: 0; bottom: 0 } .mleg summary { min-height: 28px; padding: 3px 0 } .mleg:has(details:not([open])) { padding: 7px 14px } .cab-g .gt span:first-child { display: none } }
+/* análisis satelital */
+.clase.ind::before { background: var(--rojo) } .cifras .clase { display: inline-flex; margin: 0; color: var(--tinta); white-space: nowrap; max-width: none } .cifras .clase::before { align-self: center }
+.pre { align-items: center; padding-top: clamp(10px, 2vw, 30px) } .pre .tit { padding-block: 24px } .pre .tit h1 { font-size: clamp(2.2rem, 4.4vw, 3.7rem) } .pre .tit p + p { font-size: 1.04rem; color: var(--tinta2) }
+.cmp { position: relative; border-radius: 10px; overflow: hidden; background: #0f2a24; aspect-ratio: 1248 / 954; touch-action: pan-y; user-select: none } .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill } .cmp .der { clip-path: inset(0 0 0 var(--x, 50%)) }
+.cmp i { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 3px; margin-left: -1.5px; background: #fff; pointer-events: none } .cmp i::after { content: '‹ ›'; position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #fff; color: #0f2a24; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.15rem; line-height: 1 }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y } .cmp:focus-within { outline: 3px solid var(--nar); outline-offset: 2px } .cmp b { position: absolute; top: 12px; background: #fff; color: #0f2a24; font-size: .9rem; line-height: 1.25; padding: 6px 10px; border-radius: 6px; pointer-events: none; max-width: 44% } .cmp .i { left: 12px } .cmp .d { right: 12px } figcaption { margin-top: 10px }
+.bx { position: relative } .bx em { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--tinta) }
+.st, .g-sat { line-height: 1.4 } .st { margin-top: 16px } .st-c { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline } .st-c .q { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; color: var(--tinta2); min-height: 32px } .st-f { font-size: 1.08rem; font-weight: 640; flex: 1 0 100% } .g-sat .st-f { flex: 0 0 186px; font-size: 1rem }
+.st-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px } .st-r input { flex: 1; min-width: 60px; height: 32px; accent-color: var(--monte) } .st-r button { min-width: 44px; min-height: 44px; text-align: center; border: 1px solid var(--linea); border-radius: 6px; font-weight: 600; padding: 0 10px; background: var(--alto) } .st-r button:hover { background: var(--niebla) } .st-r [aria-pressed=true] { background: var(--boton); color: var(--boton-t) } .st .nota, .g-sat .nota { margin-top: 6px }
+.g-sat { position: absolute; left: 380px; right: 14px; bottom: 40px; max-width: 680px; margin-inline: auto; background: var(--alto); border: 1px solid var(--linea); border-radius: 8px; padding: 10px 16px; z-index: 6 } .g-sat .st-p { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: baseline } .g-sat .st-p .nota { flex: 1 1 230px } .geo:has(.g-perfil:not([hidden])) .g-sat { display: none } .geo:has(.g-sat:not([hidden])) .g-aviso { bottom: 210px }
+.pc h4 { margin: 14px 0 2px; font-size: .95rem; color: var(--tinta2) } .mleg small, .le small { display: block; line-height: 1.4 } .mleg small { color: #4b615a } .mleg .fe { margin: -3px 0 5px } .mleg .av, .le .av { margin-top: 6px }
+@media (min-width: 901px) { .geo:has(.g-sat:not([hidden])) .g-der { max-height: calc(100% - 270px) } }
+@media (max-width: 560px) { .geo .g-izq, .geo .g-der, .geo .g-sat { bottom: 194px } .g-sat { font-size: .88rem; line-height: 1.35 } .g-sat .st-r { margin-top: 2px } .g-sat .nota { font-size: .84rem; margin-top: 2px } .g-sat .st-c .q { min-height: 28px } }
+@media (max-width: 900px) { .g-sat .st-f { flex: 1 0 100% } .g-sat { left: 14px; right: 14px; bottom: 142px; padding: 9px 12px } .g-sat .sw { padding: 4px 0 } .geo:has(.g-der:not([hidden])) .g-sat, .geo:not(.sin) .g-sat { display: none } .geo:has(.g-sat:not([hidden])) .g-aviso { bottom: 350px } }
+.sel { grid-template-columns: minmax(0, 1fr) } .dos > p + p { margin-top: 0 !important } .tres.cua { grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)) } .cua .bf { grid-template-columns: 78px 1fr 42px }
+.g-der h2 + details { margin-top: 0 } .g-der h2 + details + .tb { border-top: 1px solid var(--linea); margin-top: 10px }

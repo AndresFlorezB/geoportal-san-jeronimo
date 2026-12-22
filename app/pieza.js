@@ -13,9 +13,10 @@ export function ponMapa(el, op = {}, { alClic, leer, ver = {} } = {}) {
   const leyenda = () => { const h = M.leyenda({ esc, nf }), ab = innerWidth > 700 || $('details', leg)?.open; leg.innerHTML = h && `<details${ab ? ' open' : ''}><summary>Leyenda</summary>${h}</details>`; leg.hidden = !h; };
   const texto = async v => {
     if (leer) { const t = leer(v, M.identificar(v.point)); if (t) return t; }
-    const k = M.climaActual(), F = M.identificar(v.point).filter(f => porId.get(f.id).t !== 'pol' || !k);
+    const k = M.climaActual(), st = M.satActual(), F = M.identificar(v.point).filter(f => porId.get(f.id).t !== 'pol' || !(k || st));
     if (F.length) { const f = F[0], l = porId.get(f.id), p = Object.entries(f.p).filter(([a, b]) => !OCULTA.has(a) && b !== '' && b !== 'null'), n = l.eti?.[f.p.id] || p.find(([a]) => a === l.r)?.[1] || p[0]?.[1]; return `<b>${esc(n)}</b><br>${esc(l.n)}<br><small>${p.filter(([, b]) => b !== n).slice(0, 4).map(([a, b]) => `${esc(a)}: ${esc(typeof b === 'number' ? nf(b, b % 1 ? 1 : 0) : b)}`).join('<br>')}</small>`; }
     const lu = await M.lugar(v.lngLat.lng, v.lngLat.lat), c = k && await M.valorClima(v.lngLat.lng, v.lngLat.lat);
+    const s = st && await M.leerSat(v.point, v.lngLat); if (s?.t.length) return `<b>${s.t.map(esc).join('<br>')}</b><br>${esc(s.c.c)}, ${esc(s.f)}${lu.vereda ? '<br>Vereda ' + esc(lu.vereda) : ''}`;
     if (c && c[k] !== null) return `<b>${nf(c[k], CLIMA[k].d || 0)} ${CLIMA[k].u}</b><br>${esc(CLIMA[k].l)}${lu.vereda ? '<br>Vereda ' + esc(lu.vereda) : ''}`;
     return lu.vereda ? `<b>${esc(lu.vereda)}</b><br>Vereda` : lu.municipio ? `<b>${esc(lu.municipio)}</b>` : null;
   };

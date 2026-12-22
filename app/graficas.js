@@ -40,14 +40,14 @@ export function columnas(el, etq, v, { h = 240, dec = 0, unidad = '', color = ()
   }, nombre || titulo); dib();
   return { elige: i => { estado.sel = i; dib(); } };
 }
-/* Líneas. series: [{n, c, p: [[x, y|null]…], area}] */
-export function lineas(el, series, { h = 270, tx = '', ty = '', fx = v => nf(v), dec = 2, unidad = '', log = false, marcas = [], lee, xt, y0 = 0, nombre } = {}) {
+/* Líneas. series: [{n, c, p: [[x, y|null]…], area, pt (radio de los puntos), une (salta los vacíos), solo (sin línea), dash, banda: [[bajo, alto]…]}] */
+export function lineas(el, series, { h = 270, tx = '', ty = '', fx = v => nf(v), dec = 2, unidad = '', log = false, marcas = [], lee, xt, y0 = 0, y1, nombre } = {}) {
   lienzo(el, h, (s, w) => {
     const m = { l: 50, r: 12, t: 26, b: tx ? 42 : 26 }, P = series.flatMap(q => q.p).filter(p => Number.isFinite(p[1])), xs = series[0].p.map(p => p[0]), X0 = xs[0], X1 = xs.at(-1), vs = P.map(p => p[1]);
-    const hi = Math.max(...vs) * (log ? 1.25 : 1.06), lo = log ? Math.min(...vs) * .8 : Math.min(y0, ...vs), f = log ? Math.log10 : v => v, x = v => m.l + (v - X0) / (X1 - X0) * (w - m.l - m.r), y = v => m.t + (f(hi) - f(v)) / (f(hi) - f(lo)) * (h - m.t - m.b);
+    const hi = y1 ?? Math.max(...vs) * (log ? 1.25 : 1.06), lo = log ? Math.min(...vs) * .8 : Math.min(y0, ...vs), f = log ? Math.log10 : v => v, x = v => m.l + (v - X0) / (X1 - X0) * (w - m.l - m.r), y = v => m.t + (f(hi) - f(v)) / (f(hi) - f(lo)) * (h - m.t - m.b);
     let g = T(0, 13, ty); (log ? [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(v => v >= lo && v <= hi) : pasos(lo, hi, 4)).forEach(v => g += `<line class="${v === 0 ? 'cero' : 'cuad'}" x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}"/>` + T(m.l - 7, y(v) + 4, dig(v), 'eje', 'end'));
     (xt || pasos(X0, X1, w < 480 ? 4 : 8)).forEach(v => g += T(x(v), h - m.b + 17, fx(v), 'eje', 'middle')); if (tx) g += T(w - m.r, h - 5, tx, 'eje', 'end');
-    series.forEach(q => { let d = '', v = 0; q.p.forEach(p => { if (!Number.isFinite(p[1])) { v = 0; return; } d += (v ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); v = 1; }); if (q.area) g += `<path style="fill:var(--${q.c});opacity:.12" d="${d}L${x(X1)} ${y(lo)}L${x(X0)} ${y(lo)}Z"/>`; g += `<path class="tr" style="stroke:var(--${q.c})" d="${d}"/>`; });
+    series.forEach(q => { let d = '', v = 0; if (q.banda) g += `<path style="fill:var(--${q.c});opacity:.2" d="M${q.p.map((p, i) => x(p[0]) + ' ' + y(q.banda[i][1])).join('L')}L${q.p.map((p, i) => x(p[0]) + ' ' + y(q.banda[i][0])).reverse().join('L')}Z"/>`; q.p.forEach(p => { if (!Number.isFinite(p[1])) { if (!q.une) v = 0; return; } d += (v ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); v = 1; }); if (q.area) g += `<path style="fill:var(--${q.c});opacity:.12" d="${d}L${x(X1)} ${y(lo)}L${x(X0)} ${y(lo)}Z"/>`; if (!q.solo) g += `<path class="tr" style="stroke:var(--${q.c})${q.dash ? ';stroke-dasharray:' + q.dash : ''}" d="${d}"/>`; if (q.pt) q.p.forEach(p => { if (Number.isFinite(p[1])) g += `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${q.pt}" style="fill:var(--${q.c})"/>`; }); });
     marcas.forEach(k => g += `<circle cx="${x(k.x)}" cy="${y(k.y)}" r="5" style="fill:var(--${k.c || 'nar2'});stroke:var(--papel);stroke-width:2"/>` + T(x(k.x) + (k.izq ? -9 : 9), y(k.y) - 9, k.n, 'rot', k.izq ? 'end' : 'start'));
     s.innerHTML = g + '<line class="guia" hidden/>'; const gu = s.lastChild;
     s.onpointermove = r => { const b = s.getBoundingClientRect(), v = X0 + ((r.clientX - b.left) / b.width * w - m.l) / (w - m.l - m.r) * (X1 - X0); if (v < X0 || v > X1) return s.onpointerleave(); let i = 0; xs.forEach((q, j) => { if (Math.abs(q - v) < Math.abs(xs[i] - v)) i = j; }); gu.removeAttribute('hidden'); for (const [k, z] of Object.entries({ x1: x(xs[i]), x2: x(xs[i]), y1: m.t, y2: h - m.b })) gu.setAttribute(k, z);
@@ -56,9 +56,9 @@ export function lineas(el, series, { h = 270, tx = '', ty = '', fx = v => nf(v),
   }, nombre || ty);
 }
 /* Barras horizontales: [{n, v, v2?, t?, c?, d?}] */
-export function barras(el, filas, { unidad = '', dec = 0, max, c = 'agua', c2 = 'agua2' } = {}) {
+export function barras(el, filas, { unidad = '', dec = 0, max, c = 'agua', c2 = 'agua2', marca } = {}) {
   const M = max ?? Math.max(...filas.flatMap(f => [f.v, f.v2 ?? 0]), 1e-9), an = v => `width:${Math.max(.3, v / M * 100)}%`;
-  el.innerHTML = `<div class="barras">${filas.map((f, i) => `<div class="bf" data-i="${i}"><span class="bn">${esc(f.n)}</span><span class="bx${f.v2 != null ? ' doble' : ''}">${f.v2 != null ? `<i style="${an(f.v2)};background:var(--${c2})"></i>` : ''}<i style="${an(f.v)};background:var(--${f.c || c})"></i></span><b>${f.t ?? nf(f.v, dec) + unidad}</b></div>`).join('')}</div>`;
+  el.innerHTML = `<div class="barras">${filas.map((f, i) => `<div class="bf" data-i="${i}"><span class="bn">${esc(f.n)}</span><span class="bx${f.v2 != null ? ' doble' : ''}">${f.v2 != null ? `<i style="${an(f.v2)};background:var(--${c2})"></i>` : ''}<i style="${an(f.v)};background:var(--${f.c || c})"></i>${marca ? `<em style="left:${marca / M * 100}%"></em>` : ''}</span><b>${f.t ?? nf(f.v, dec) + unidad}</b></div>`).join('')}</div>`;
   el.onpointermove = r => { const b = r.target.closest('.bf'); if (!b) return pista(null); const f = filas[+b.dataset.i]; pista(f.d || `<b>${nf(f.v, dec)}${unidad}</b><br>${esc(f.n)}`, r.clientX, r.clientY); }; el.onpointerleave = () => pista(null);
 }
 /* Mapa de calor de años por estación. */
